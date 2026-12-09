@@ -63,10 +63,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['dwt_quote_submit'])) 
     }
 }
 
-// Fetch Dynamic Products / Services
-$ser_pro = function_exists('get_product') ? get_product() : [];
-if (!is_array($ser_pro)) {
-    $ser_pro = [];
+// Fetch Dynamic Services (reads `services` table first, falls back to `get_product()`)
+$ser_pro = [];
+if ($db instanceof mysqli) {
+    $chk_is = @$db->query("SHOW TABLES LIKE 'services'");
+    if ($chk_is && $chk_is->num_rows > 0) {
+        $isr = @$db->query("SELECT title AS pro_name, short_desc, image AS pro_img, slug_url FROM services WHERE status = 1 ORDER BY is_featured DESC, display_order ASC, id ASC");
+        if ($isr && $isr->num_rows > 0) {
+            while ($r = $isr->fetch_assoc()) $ser_pro[] = $r;
+        }
+    }
+}
+if (empty($ser_pro) && function_exists('get_product')) {
+    $gp = get_product();
+    if (is_array($gp)) $ser_pro = $gp;
 }
 
 // Fetch Dynamic Testimonials (auto-skips legacy dummy garden pipe rows until DB is updated)
@@ -1713,42 +1723,42 @@ if (empty($dynamic_blogs)) {
                             'title' => 'Digital Marketing',
                             'desc'  => 'SEO, Google Ads (PPC), Social Media Management & Content Marketing engineered for maximum lead ROI.',
                             'video' => 'assets/img/services/digital_marketing.mp4',
-                            'link'  => 'service-details/digital-web-trackers-digital-marketing-services'
+                            'link'  => 'service/digital-web-trackers-digital-marketing-services'
                         ],
                         [
                             'badge' => 'Web Engineering',
                             'title' => 'Website Development',
                             'desc'  => 'Blazing-fast, responsive, SEO-ready corporate websites, custom PHP platforms & e-commerce stores.',
                             'video' => 'assets/img/services/web_development2.mp4',
-                            'link'  => 'service-details/digital-web-trackers-website-design-development'
+                            'link'  => 'service/digital-web-trackers-website-design-development'
                         ],
                         [
                             'badge' => 'iOS & Android',
                             'title' => 'App Development',
                             'desc'  => 'Scalable native and cross-platform mobile apps designed for smooth performance and high retention.',
                             'video' => 'assets/img/services/app_development.mp4',
-                            'link'  => 'service-details/digital-web-trackers-mobile-app-development'
+                            'link'  => 'service/digital-web-trackers-mobile-app-development'
                         ],
                         [
                             'badge' => 'Automation',
                             'title' => 'CRM Solutions',
                             'desc'  => 'Custom CRM development, ERP systems, and Salesforce/Zoho integrations to streamline operations.',
                             'video' => 'assets/img/services/crm_solutions.mp4',
-                            'link'  => 'service-details/digital-web-trackers-custom-software-development'
+                            'link'  => 'service/digital-web-trackers-custom-software-development'
                         ],
                         [
                             'badge' => 'Product Design',
                             'title' => 'UI/UX Design',
                             'desc'  => 'User-centered interfaces, wireframes, and conversion-focused design systems that elevate your brand.',
                             'video' => 'assets/img/services/v1.mp4',
-                            'link'  => 'service-details/digital-web-trackers-ui-ux-design-services'
+                            'link'  => 'service/digital-web-trackers-ui-ux-design-services'
                         ],
                         [
                             'badge' => 'Infrastructure',
                             'title' => 'IT Consulting',
                             'desc'  => 'End-to-end IT strategy, cloud setup, website optimization, and dedicated technical support.',
                             'video' => 'assets/img/services/it_consulting.mp4',
-                            'link'  => 'service-details/digital-web-trackers-digital-marketing-services'
+                            'link'  => 'service/digital-web-trackers-digital-marketing-services'
                         ]
                     ];
                     ?>
@@ -1832,13 +1842,13 @@ if (empty($dynamic_blogs)) {
                                             <div>
                                                 <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#A78BFA;">Growth &bull; Focus</span>
                                                 <h3 class="mt-2">
-                                                    <a href="<?= $base ?>service-details/<?= htmlspecialchars($sp['slug_url'], ENT_QUOTES, 'UTF-8') ?>">
+                                                    <a href="<?= $base ?>service/<?= htmlspecialchars($sp['slug_url'], ENT_QUOTES, 'UTF-8') ?>">
                                                         <?= htmlspecialchars($sp['pro_name'], ENT_QUOTES, 'UTF-8') ?>
                                                     </a>
                                                 </h3>
                                                 <p><?= htmlspecialchars($short, ENT_QUOTES, 'UTF-8') ?></p>
                                             </div>
-                                            <a href="<?= $base ?>service-details/<?= htmlspecialchars($sp['slug_url'], ENT_QUOTES, 'UTF-8') ?>" class="dwt-card-link">
+                                            <a href="<?= $base ?>service/<?= htmlspecialchars($sp['slug_url'], ENT_QUOTES, 'UTF-8') ?>" class="dwt-card-link">
                                                 View Details <i class="fas fa-arrow-right"></i>
                                             </a>
                                         </div>
@@ -1851,7 +1861,7 @@ if (empty($dynamic_blogs)) {
                     <div class="text-center mt-5" data-reveal>
                         <p class="mb-2" style="color:#CBD5E1;">Ready to take your business to the next level? <a href="<?= $base ?>contact" style="color:#A78BFA;font-weight:700;">Don't hesitate to contact us.</a></p>
                         <h3 class="text-white mb-4" style="font-weight:800;">30 Minutes Free Consultation</h3>
-                        <a href="<?= $base ?>our-services" class="dwt-btn dwt-btn-primary">
+                        <a href="<?= $base ?>services" class="dwt-btn dwt-btn-primary">
                             View All Services <i class="fas fa-th-large"></i>
                         </a>
                     </div>
@@ -2019,7 +2029,7 @@ if (empty($dynamic_blogs)) {
                                 </div>
                             </div>
 
-                            <a href="<?= $base ?>our-services" class="dwt-btn dwt-btn-primary">
+                            <a href="<?= $base ?>services" class="dwt-btn dwt-btn-primary">
                                 Explore More Services <i class="fas fa-arrow-right"></i>
                             </a>
                         </div>

@@ -21,6 +21,15 @@ DirectoryIndex index.php index.html
     #    (Never affects POST form submissions!)
     # =================================================================
 
+    # 2a-1. /sitemap.php -> /sitemap.xml & /robots.php -> /robots.txt (301 Redirect)
+    RewriteCond %{REQUEST_METHOD} =GET [NC]
+    RewriteCond %{THE_REQUEST} \s/+(?:.*/)?sitemap\.php(?:[\s?]|$) [NC]
+    RewriteRule ^sitemap\.php$ %{ENV:BASE}sitemap.xml [R=301,L,NC]
+
+    RewriteCond %{REQUEST_METHOD} =GET [NC]
+    RewriteCond %{THE_REQUEST} \s/+(?:.*/)?robots\.php(?:[\s?]|$) [NC]
+    RewriteRule ^robots\.php$ %{ENV:BASE}robots.txt [R=301,L,NC]
+
     # 2a. /index.php -> Homepage root
     RewriteCond %{REQUEST_METHOD} =GET [NC]
     RewriteCond %{THE_REQUEST} \s/+(?:.*/)?index\.php(?:[\s?]|$) [NC]
@@ -83,6 +92,10 @@ DirectoryIndex index.php index.html
     # =================================================================
     # 3. INTERNAL REWRITES: CLEAN URLS -> ACTUAL PHP FILES
     # =================================================================
+
+    # 3-0. Dynamic XML Sitemap & Robots.txt
+    RewriteRule ^sitemap\.xml$ sitemap.php [L,NC]
+    RewriteRule ^robots\.txt$ robots.php [L,NC]
 
     # 3a. /services -> our-services.php
     RewriteRule ^services$ our-services.php [L,QSA,NC]
