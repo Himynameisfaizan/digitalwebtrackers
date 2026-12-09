@@ -1526,7 +1526,7 @@ if (empty($dynamic_blogs)) {
                                 High-converting websites, data-driven SEO, mobile apps, and custom CRM software. We partner with ambitious businesses in Dwarka, Delhi NCR &amp; across India to turn digital presence into predictable revenue.
                             </p>
                             <div class="dwt-hero-actions">
-                                <a href="<?= $base ?>contact.php" class="dwt-btn dwt-btn-primary">
+                                <a href="<?= $base ?>contact" class="dwt-btn dwt-btn-primary">
                                     Consulting Now <i class="fas fa-arrow-right"></i>
                                 </a>
                                 <a href="<?= htmlspecialchars($wa_link, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener" class="dwt-btn dwt-btn-glass">
@@ -1671,7 +1671,7 @@ if (empty($dynamic_blogs)) {
                             </div>
 
                             <div class="d-flex flex-wrap align-items-center gap-4 mt-2">
-                                <a href="<?= $base ?>contact.php" class="dwt-btn dwt-btn-primary">
+                                <a href="<?= $base ?>contact" class="dwt-btn dwt-btn-primary">
                                     Get Free Consultation <i class="fas fa-arrow-right"></i>
                                 </a>
                                 <a href="tel:<?= htmlspecialchars($phone_10, ENT_QUOTES, 'UTF-8') ?>" class="dwt-phone-link">
@@ -1779,7 +1779,7 @@ if (empty($dynamic_blogs)) {
                             <h3 class="mb-2 text-white" style="font-size:1.65rem;font-weight:800;">Looking for the Best Digital Agency in Dwarka &amp; Delhi NCR?</h3>
                             <p class="mb-0" style="color:rgba(255,255,255,0.88);">Book a free 30-minute strategy session with our senior developers &amp; marketers.</p>
                         </div>
-                        <a href="<?= $base ?>contact.php" class="dwt-btn" style="background:#FFFFFF;color:var(--dwt-primary) !important;">
+                        <a href="<?= $base ?>contact" class="dwt-btn" style="background:#FFFFFF;color:var(--dwt-primary) !important;">
                             Get Free Consultation <i class="fas fa-arrow-right"></i>
                         </a>
                     </div>
@@ -1849,9 +1849,9 @@ if (empty($dynamic_blogs)) {
                     </div>
 
                     <div class="text-center mt-5" data-reveal>
-                        <p class="mb-2" style="color:#CBD5E1;">Ready to take your business to the next level? <a href="<?= $base ?>contact.php" style="color:#A78BFA;font-weight:700;">Don't hesitate to contact us.</a></p>
+                        <p class="mb-2" style="color:#CBD5E1;">Ready to take your business to the next level? <a href="<?= $base ?>contact" style="color:#A78BFA;font-weight:700;">Don't hesitate to contact us.</a></p>
                         <h3 class="text-white mb-4" style="font-weight:800;">30 Minutes Free Consultation</h3>
-                        <a href="<?= $base ?>our-services.php" class="dwt-btn dwt-btn-primary">
+                        <a href="<?= $base ?>our-services" class="dwt-btn dwt-btn-primary">
                             View All Services <i class="fas fa-th-large"></i>
                         </a>
                     </div>
@@ -1885,7 +1885,7 @@ if (empty($dynamic_blogs)) {
                                         <li><i class="fas fa-check-circle"></i> Google Search &amp; AI-Powered Ads Management</li>
                                         <li><i class="fas fa-check-circle"></i> Monthly Conversion &amp; Analytics Dashboard</li>
                                     </ul>
-                                    <a href="<?= $base ?>contact.php" class="dwt-btn dwt-btn-primary">
+                                    <a href="<?= $base ?>contact" class="dwt-btn dwt-btn-primary">
                                         Start Campaign Now <i class="fas fa-rocket"></i>
                                     </a>
                                 </div>
@@ -1902,7 +1902,7 @@ if (empty($dynamic_blogs)) {
                                         <li><i class="fas fa-check-circle"></i> Priority Delhi NCR Account Manager &amp; Strategy Calls</li>
                                         <li><i class="fas fa-check-circle"></i> Quarterly Conversion Rate Optimization (CRO) Audits</li>
                                     </ul>
-                                    <a href="<?= $base ?>contact.php" class="dwt-btn dwt-btn-primary">
+                                    <a href="<?= $base ?>contact" class="dwt-btn dwt-btn-primary">
                                         Lock Annual Plan (Save 20%) <i class="fas fa-arrow-right"></i>
                                     </a>
                                 </div>
@@ -2019,7 +2019,7 @@ if (empty($dynamic_blogs)) {
                                 </div>
                             </div>
 
-                            <a href="<?= $base ?>our-services.php" class="dwt-btn dwt-btn-primary">
+                            <a href="<?= $base ?>our-services" class="dwt-btn dwt-btn-primary">
                                 Explore More Services <i class="fas fa-arrow-right"></i>
                             </a>
                         </div>
@@ -2204,7 +2204,7 @@ if (empty($dynamic_blogs)) {
                                 <li><i class="fas fa-check-circle"></i> <span><strong>Google Ads Management</strong> — Cost-effective PPC built for ROI</span></li>
                             </ul>
 
-                            <a href="<?= $base ?>contact.php" class="dwt-btn dwt-btn-primary">
+                            <a href="<?= $base ?>contact" class="dwt-btn dwt-btn-primary">
                                 Get Free Consultation Now <i class="fas fa-arrow-right"></i>
                             </a>
                         </div>
@@ -2224,7 +2224,7 @@ if (empty($dynamic_blogs)) {
                             </div>
                             <h2 class="dwt-heading mb-0">Explore Blog &amp; <span class="dwt-gradient-text">Articles</span></h2>
                         </div>
-                        <a href="<?= $base ?>blog.php" class="dwt-btn dwt-btn-outline" data-reveal="right">
+                        <a href="<?= $base ?>blog" class="dwt-btn dwt-btn-outline" data-reveal="right">
                             All Articles <i class="fas fa-arrow-right"></i>
                         </a>
                     </div>
@@ -2239,7 +2239,7 @@ if (empty($dynamic_blogs)) {
                             } else {
                                 $b_img = $base . 'assets/img/blog/post_01.jpg';
                             }
-                            $b_url  = !empty($b['slug_url']) ? $base . 'blog-single.php?slug=' . urlencode($b['slug_url']) : $base . 'blog-single.php';
+                            $b_url  = !empty($b['slug_url']) ? $base . 'blog/' . urlencode($b['slug_url']) : $base . 'blog';
                             $b_date = !empty($b['created_at']) ? date('d M, Y', strtotime($b['created_at'])) : date('d M, Y');
                             $b_desc = $b['excerpt'] ?? mb_strimwidth(trim(strip_tags($b['content'] ?? '')), 0, 115, '...');
                         ?>
@@ -2294,7 +2294,7 @@ if (empty($dynamic_blogs)) {
                             Get a custom website, high-ROI ad campaigns, or a complete digital transformation with Digital Web Trackers.
                         </p>
                         <div class="d-flex flex-wrap justify-content-center gap-3">
-                            <a href="<?= $base ?>contact.php" class="dwt-btn dwt-btn-primary">
+                            <a href="<?= $base ?>contact" class="dwt-btn dwt-btn-primary">
                                 Consulting Now <i class="fas fa-arrow-right"></i>
                             </a>
                             <a href="<?= htmlspecialchars($wa_link, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener" class="dwt-btn dwt-btn-glass">

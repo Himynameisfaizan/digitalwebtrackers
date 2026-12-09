@@ -1,42 +1,107 @@
-RewriteEngine On
+# =====================================================================
+# Digital Web Trackers — Clean SEO URLs & 301 Redirects (.htaccess)
+# Works automatically on BOTH Local XAMPP subfolder AND Live Hostinger
+# =====================================================================
 
-# Ensure index.php is the default
-DirectoryIndex index.php
+Options -MultiViews -Indexes
+DirectoryIndex index.php index.html
 
-# Rewrite rule for product URLs
-RewriteRule ^about/?$ about.php [L,QSA]
-RewriteRule ^contact/?$ contactus.php [L,QSA]
-RewriteRule ^blogs/?$ blog.php [L,QSA]
-RewriteRule ^policy/([^/]+)/?$ policies.php?alias=$1 [L,QSA]
-RewriteRule ^payment/?$ payment.php [L,QSA]
-RewriteRule ^portfolio/?$ theme-shop.php [L,QSA]
+<IfModule mod_rewrite.c>
+    RewriteEngine On
 
-RewriteRule ^terms-and-conditions/?$ terms-and-conditions.php [L,QSA]
+    # 0. Auto-detect base path (e.g. /office_php_project/digitalweb/ on XAMPP or / on Live Server)
+    RewriteCond %{REQUEST_URI}::$1 ^(.*?/)(.*)::\2$
+    RewriteRule ^(.*)$ - [E=BASE:%1]
 
-RewriteRule ^category/([a-zA-Z0-9-]+)/?$ product.php?alias=$1 [L,QSA]
-RewriteRule ^sub-category/([a-zA-Z0-9-]+)/?$ sub-category.php?alias=$1 [L,QSA]
+    # 1. Exclude Admin Panel, Backend Folders & Static Asset Directories
+    RewriteRule ^(admin|conn|util|includes|assets|uploads|logo|ajax|api)(/|$) - [L,NC]
 
-RewriteRule ^service-details/([a-zA-Z0-9-]+)/?$ service-detail.php?slug=$1 [L,QSA]
+    # =================================================================
+    # 2. 301 REDIRECTS: OLD URLS -> NEW CLEAN URLS (GET REQUESTS ONLY)
+    #    (Never affects POST form submissions!)
+    # =================================================================
 
-# RewriteRule ^blogs/([^/]+)/?$ blog-details.php?alias=$1 [L,QSA]
-# RewriteRule ^blog-details/([^/]+)/?$ blog-details.php?alias=$1 [L,QSA]
-# Enable RewriteBase if needed (Uncomment if required)
-# RewriteBase /
+    # 2a. /index.php -> Homepage root
+    RewriteCond %{REQUEST_METHOD} =GET [NC]
+    RewriteCond %{THE_REQUEST} \s/+(?:.*/)?index\.php(?:[\s?]|$) [NC]
+    RewriteRule ^index\.php$ %{ENV:BASE} [R=301,L,NC]
 
-# Ensure existing files and directories are accessible
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
+    # 2b. Old /service-details.php?slug=XYZ -> /service/XYZ
+    RewriteCond %{REQUEST_METHOD} =GET [NC]
+    RewriteCond %{THE_REQUEST} \s/+(?:.*/)?service-details\.php\?(?:.*&)?(?:slug|slug_url)=([^&\s]+) [NC]
+    RewriteRule ^service-details\.php$ %{ENV:BASE}service/%1? [R=301,L,NE]
 
-# php -- BEGIN cPanel-generated handler, do not edit
-# Set the “ea-php81” package as the default “PHP” programming language.
-<IfModule mime_module>
-  AddHandler application/x-httpd-ea-php81 .php .php8 .phtml
+    # 2c. Old /service-details/XYZ -> /service/XYZ
+    RewriteCond %{REQUEST_METHOD} =GET [NC]
+    RewriteRule ^service-details/([^/]+)/?$ %{ENV:BASE}service/$1 [R=301,L,NC]
+
+    # 2d. Old /service-details.php (no slug) or /service-details -> /services
+    RewriteCond %{REQUEST_METHOD} =GET [NC]
+    RewriteCond %{THE_REQUEST} \s/+(?:.*/)?service-details(?:\.php)?/?(?:\s|$) [NC]
+    RewriteRule ^service-details(?:\.php)?/?$ %{ENV:BASE}services [R=301,L,NC]
+
+    # 2e. Old /our-services.php or /our-services -> /services
+    RewriteCond %{REQUEST_METHOD} =GET [NC]
+    RewriteCond %{THE_REQUEST} \s/+(?:.*/)?our-services(?:\.php)?/?(?:[\s?]|$) [NC]
+    RewriteRule ^our-services(?:\.php)?/?$ %{ENV:BASE}services [R=301,L,NC]
+
+    # 2f. Old /blog-details.php?slug=XYZ or /blog-single.php?slug=XYZ -> /blog/XYZ
+    RewriteCond %{REQUEST_METHOD} =GET [NC]
+    RewriteCond %{THE_REQUEST} \s/+(?:.*/)?(?:blog-details|blog-single)\.php\?(?:.*&)?(?:slug|slug_url)=([^&\s]+) [NC]
+    RewriteRule ^(?:blog-details|blog-single)\.php$ %{ENV:BASE}blog/%1? [R=301,L,NE]
+
+    # 2g. Old /blog-details/XYZ or /blog-single/XYZ -> /blog/XYZ
+    RewriteCond %{REQUEST_METHOD} =GET [NC]
+    RewriteRule ^(?:blog-details|blog-single)/([^/]+)/?$ %{ENV:BASE}blog/$1 [R=301,L,NC]
+
+    # 2h. Old /blog-details.php or /blog-single.php (no slug) -> /blog
+    RewriteCond %{REQUEST_METHOD} =GET [NC]
+    RewriteCond %{THE_REQUEST} \s/+(?:.*/)?(?:blog-details|blog-single)(?:\.php)?/?(?:\s|$) [NC]
+    RewriteRule ^(?:blog-details|blog-single)(?:\.php)?/?$ %{ENV:BASE}blog [R=301,L,NC]
+
+    # 2i. Old /career-single.php?role=XYZ -> /career/XYZ
+    RewriteCond %{REQUEST_METHOD} =GET [NC]
+    RewriteCond %{THE_REQUEST} \s/+(?:.*/)?career-single\.php\?(?:.*&)?role=([^&\s]+) [NC]
+    RewriteRule ^career-single\.php$ %{ENV:BASE}career/%1? [R=301,L,NE]
+
+    # 2j. Old /*.php/ with trailing slash (e.g. /contact.php/ or /faq.php/) -> clean URL
+    RewriteCond %{REQUEST_METHOD} =GET [NC]
+    RewriteCond %{THE_REQUEST} \s/+(?:.*/)?([a-zA-Z0-9_-]+)\.php/(?:[\s?]|$) [NC]
+    RewriteRule ^([a-zA-Z0-9_-]+)\.php/$ %{ENV:BASE}$1 [R=301,L]
+
+    # 2k. Any other root /*.php -> extensionless clean URL (e.g. /contact.php -> /contact, /about.php -> /about)
+    RewriteCond %{REQUEST_METHOD} =GET [NC]
+    RewriteCond %{THE_REQUEST} \s/+(?:.*/)?([a-zA-Z0-9_-]+)\.php(?:[\s?]|$) [NC]
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^([a-zA-Z0-9_-]+)\.php$ %{ENV:BASE}$1 [R=301,L,QSA]
+
+    # 2l. Strip trailing slash from clean non-directory URLs (e.g. /about/ -> /about, /portfolio/ -> /portfolio)
+    RewriteCond %{REQUEST_METHOD} =GET [NC]
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.+)/$ %{ENV:BASE}$1 [R=301,L,QSA]
+
+    # =================================================================
+    # 3. INTERNAL REWRITES: CLEAN URLS -> ACTUAL PHP FILES
+    # =================================================================
+
+    # 3a. /services -> our-services.php
+    RewriteRule ^services$ our-services.php [L,QSA,NC]
+
+    # 3b. /service/{slug} -> service-details.php?slug={slug}
+    RewriteRule ^service/([^/]+)$ service-details.php?slug=$1 [L,QSA,NC]
+
+    # 3c. /blog -> blog.php
+    RewriteRule ^blog$ blog.php [L,QSA,NC]
+
+    # 3d. /blog/{slug} -> blog-single.php?slug={slug}
+    RewriteRule ^blog/([^/]+)$ blog-single.php?slug=$1 [L,QSA,NC]
+
+    # 3e. /career/{role} -> career-single.php?role={role}
+    RewriteRule ^career/([^/]+)$ career-single.php?role=$1 [L,QSA,NC]
+
+    # 3f. Generic extensionless clean URLs (/contact -> contact.php, /about -> about.php, /faq -> faq.php, etc.)
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME}.php -f
+    RewriteRule ^([a-zA-Z0-9_-]+)$ $1.php [L,QSA]
 </IfModule>
-# php -- END cPanel-generated handler, do not edit
-
-
-# Prevent public access to .env file
-<Files ".env">
-  Order allow,deny
-  Deny from all
-</Files>
