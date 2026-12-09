@@ -117,4 +117,11 @@ DirectoryIndex index.php index.html
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME}.php -f
     RewriteRule ^([a-zA-Z0-9_-]+)$ $1.php [L,QSA]
+
+    # 3g. Custom 404 Catch-All (works automatically on BOTH XAMPP subfolder & Live Hostinger root!)
+    #     Skips missing static media files (.css/.js/.jpg/.png/etc.) so they return lightweight server 404s.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} !\.(?:css|js|png|jpe?g|gif|webp|svg|ico|woff2?|ttf|eot|map|mp4|pdf|zip)$ [NC]
+    RewriteRule ^(.*)$ 404.php [L]
 </IfModule>

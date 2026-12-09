@@ -217,8 +217,21 @@ $dwt_common_benefits = [
 
 
 // Dynamically resolve requested role from ?role=<slug>
-$req_slug = trim($_GET['role'] ?? 'ui-ux-product-designer');
-$job      = $dwt_jobs[$req_slug] ?? $dwt_jobs['ui-ux-product-designer'];
+$req_slug = trim($_GET['role'] ?? '');
+if ($req_slug === '') {
+    $req_path = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+    if (preg_match('#career/([^/]+)$#i', $req_path, $m)) {
+        $req_slug = urldecode($m[1]);
+    }
+}
+if ($req_slug !== '' && !isset($dwt_jobs[$req_slug])) {
+    require __DIR__ . '/404.php';
+    exit;
+}
+if ($req_slug === '') {
+    $req_slug = 'ui-ux-product-designer';
+}
+$job      = $dwt_jobs[$req_slug];
 $wa_apply = 'https://wa.me/91' . $wp_10 . '?text=' . urlencode('Hi Digital Web Trackers HR, I want to apply for the ' . $job['title'] . ' role.');
 
 // Handle Dynamic Application Submission directly on this role page -> saves to `inquiries`
@@ -275,7 +288,7 @@ $banner_img_exists = file_exists(__DIR__ . '/assets/img/bg/cr_img.jpg');
 
     <title><?= htmlspecialchars($job['title'], ENT_QUOTES, 'UTF-8') ?> | Careers - Digital Web Trackers</title>
     <meta name="description" content="<?= htmlspecialchars($job['summary'], ENT_QUOTES, 'UTF-8') ?> Apply now at Digital Web Trackers, Dwarka, New Delhi.">
-    <link rel="canonical" href="<?= htmlspecialchars($base . 'career-single.php?role=' . urlencode($job['slug']), ENT_QUOTES, 'UTF-8') ?>">
+    <link rel="canonical" href="<?= htmlspecialchars($base . 'career/' . urlencode($job['slug']), ENT_QUOTES, 'UTF-8') ?>">
 
     <?php include './links.php'; ?>
 
@@ -591,7 +604,7 @@ $banner_img_exists = file_exists(__DIR__ . '/assets/img/bg/cr_img.jpg');
                     <div class="dwt-breadcrumb-pill">
                         <a href="<?= $base ?>"><i class="fas fa-home me-1"></i> Home</a>
                         <i class="fas fa-chevron-right" style="font-size:10px;opacity:0.6;"></i>
-                        <a href="<?= $base ?>career.php">Careers</a>
+                        <a href="<?= $base ?>career">Careers</a>
                         <i class="fas fa-chevron-right" style="font-size:10px;opacity:0.6;"></i>
                         <span><?= htmlspecialchars($job['title'], ENT_QUOTES, 'UTF-8') ?></span>
                     </div>
@@ -747,7 +760,7 @@ $banner_img_exists = file_exists(__DIR__ . '/assets/img/bg/cr_img.jpg');
                                     <a href="#apply-this-role" class="dwt-btn dwt-btn-primary">
                                         Apply For Job <i class="fas fa-arrow-right"></i>
                                     </a>
-                                    <a href="<?= $base ?>job-apply.php?role=<?= urlencode($job['slug']) ?>" class="dwt-btn dwt-btn-glass">
+                                    <a href="<?= $base ?>job-apply?role=<?= urlencode($job['slug']) ?>" class="dwt-btn dwt-btn-glass">
                                         Upload Resume PDF <i class="fas fa-file-upload"></i>
                                     </a>
                                 </div>
@@ -770,7 +783,7 @@ $banner_img_exists = file_exists(__DIR__ . '/assets/img/bg/cr_img.jpg');
                             <h2 style="font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800;margin-bottom:4px;">Other Open <span class="dwt-grad-text">Positions</span></h2>
                             <p class="mb-0" style="color:var(--dwt-muted);">Explore more roles currently hiring at our Dwarka, New Delhi office.</p>
                         </div>
-                        <a href="<?= $base ?>career.php" style="font-weight:700;color:var(--dwt-primary);text-decoration:none;">
+                        <a href="<?= $base ?>career" style="font-weight:700;color:var(--dwt-primary);text-decoration:none;">
                             View All Roles <i class="fas fa-arrow-right ms-1"></i>
                         </a>
                     </div>
@@ -782,13 +795,13 @@ $banner_img_exists = file_exists(__DIR__ . '/assets/img/bg/cr_img.jpg');
                                     <div>
                                         <span style="font-size:11.5px;font-weight:700;color:var(--dwt-primary);background:#EEF2FF;padding:4px 10px;border-radius:999px;"><?= htmlspecialchars($oj['dept'], ENT_QUOTES, 'UTF-8') ?></span>
                                         <h4 class="mt-3 mb-2" style="font-size:1.15rem;font-weight:800;">
-                                            <a href="<?= $base ?>career-single.php?role=<?= urlencode($oslug) ?>" style="color:var(--dwt-text);text-decoration:none;">
+                                            <a href="<?= $base ?>career/<?= urlencode($oslug) ?>" style="color:var(--dwt-text);text-decoration:none;">
                                                 <?= htmlspecialchars($oj['title'], ENT_QUOTES, 'UTF-8') ?>
                                             </a>
                                         </h4>
                                         <p style="font-size:0.88rem;color:var(--dwt-muted);margin-bottom:16px;"><?= htmlspecialchars($oj['salary'], ENT_QUOTES, 'UTF-8') ?> &bull; <?= htmlspecialchars($oj['experience'], ENT_QUOTES, 'UTF-8') ?></p>
                                     </div>
-                                    <a href="<?= $base ?>career-single.php?role=<?= urlencode($oslug) ?>" style="font-weight:700;font-size:13.5px;color:var(--dwt-primary);text-decoration:none;">
+                                    <a href="<?= $base ?>career/<?= urlencode($oslug) ?>" style="font-weight:700;font-size:13.5px;color:var(--dwt-primary);text-decoration:none;">
                                         View Role Details <i class="fas fa-arrow-right ms-1"></i>
                                     </a>
                                 </div>

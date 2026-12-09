@@ -92,7 +92,13 @@ if ($db instanceof mysqli) {
         }
     }
 
-    // Fallback to latest non-dummy published post
+    // If a specific blog slug/id was requested and not found -> serve Custom 404 page
+    if ($post === null && ($slug !== '' || $req_id > 0)) {
+        require __DIR__ . '/404.php';
+        exit;
+    }
+
+    // Fallback to latest non-dummy published post (only if visited without any slug)
     if ($post === null) {
         $r = @$db->query("SELECT * FROM blogs WHERE status = 'published' ORDER BY created_at DESC, id DESC LIMIT 10");
         if ($r && $r->num_rows > 0) {
@@ -130,6 +136,11 @@ if ($db instanceof mysqli) {
     }
 }
 
+if ($post === null && ($slug !== '' || $req_id > 0)) {
+    require __DIR__ . '/404.php';
+    exit;
+}
+
 // Fallback post if DB still contains only old dummy rows
 if ($post === null) {
     $post = [
@@ -152,7 +163,7 @@ $post_author= trim($post['author'] ?: 'Digital Web Trackers');
 $post_date  = !empty($post['created_at']) ? date('d M, Y', strtotime($post['created_at'])) : date('d M, Y');
 $read_mins  = max(1, (int)ceil(str_word_count(strip_tags($post['content'])) / 200)) . ' min read';
 $meta_desc  = mb_strimwidth(preg_replace('/\s+/', ' ', trim(strip_tags($post['content']))), 0, 158, '...');
-$post_url   = $base . 'blog-details.php?slug=' . urlencode($post_slug);
+$post_url   = $base . 'blog/' . urlencode($post_slug);
 
 // 3. Handle Dynamic Comment Submission -> saves into `comments` DB table
 $cmt_status = '';
@@ -349,7 +360,7 @@ $blog_schema = json_encode([
                     <div class="dwt-breadcrumb-pill">
                         <a href="<?= $base ?>"><i class="fas fa-home me-1"></i> Home</a>
                         <i class="fas fa-chevron-right" style="font-size:10px;opacity:0.6;"></i>
-                        <a href="<?= $base ?>blog.php">Blog</a>
+                        <a href="<?= $base ?>blog">Blog</a>
                         <i class="fas fa-chevron-right" style="font-size:10px;opacity:0.6;"></i>
                         <span>Article</span>
                     </div>
@@ -388,7 +399,7 @@ $blog_schema = json_encode([
                                     <div class="d-flex flex-wrap align-items-center gap-2">
                                         <strong style="font-size:13px;color:var(--dwt-muted);">Topics:</strong>
                                         <?php foreach ($post_tags as $tg): ?>
-                                            <a href="<?= $base ?>blog.php?tag=<?= urlencode($tg) ?>" class="dwt-tag-chip"><?= htmlspecialchars($tg, ENT_QUOTES, 'UTF-8') ?></a>
+                                            <a href="<?= $base ?>blog?tag=<?= urlencode($tg) ?>" class="dwt-tag-chip"><?= htmlspecialchars($tg, ENT_QUOTES, 'UTF-8') ?></a>
                                         <?php endforeach; ?>
                                     </div>
                                     <div class="dwt-share-btns">
@@ -471,7 +482,7 @@ $blog_schema = json_encode([
                                     <div class="dwt-side-card">
                                         <h4 style="font-size:1.05rem;font-weight:800;margin-bottom:14px;">Recent Articles</h4>
                                         <?php foreach ($recent_posts as $rp):
-                                            $rurl = $base . 'blog-details.php?slug=' . urlencode($rp['slug_url']);
+                                            $rurl = $base . 'blog/' . urlencode($rp['slug_url']);
                                             $rimg = dwt_bs_img_url($rp['image'], $base);
                                         ?>
                                             <a href="<?= htmlspecialchars($rurl, ENT_QUOTES, 'UTF-8') ?>" class="dwt-recent-item">
@@ -491,7 +502,7 @@ $blog_schema = json_encode([
                                     <h3 class="text-white mt-1 mb-2" style="font-size:1.3rem;font-weight:800;">Let's Implement This For Your Brand</h3>
                                     <p style="color:#CBD5E1;font-size:0.88rem;line-height:1.65;margin-bottom:18px;">Talk directly with our Dwarka, New Delhi web &amp; SEO specialists — free 30-min call.</p>
                                     <div class="d-grid gap-2">
-                                        <a href="<?= $base ?>contact.php" class="dwt-btn dwt-btn-primary">Book Free Call <i class="fas fa-arrow-right"></i></a>
+                                        <a href="<?= $base ?>contact" class="dwt-btn dwt-btn-primary">Book Free Call <i class="fas fa-arrow-right"></i></a>
                                         <a href="<?= htmlspecialchars($wa_link, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener" class="dwt-btn" style="background:rgba(255,255,255,0.08);color:#fff !important;border:1px solid rgba(255,255,255,0.2);">
                                             <i class="fab fa-whatsapp" style="color:#4ADE80;"></i> WhatsApp <?= htmlspecialchars($display_phone, ENT_QUOTES, 'UTF-8') ?>
                                         </a>

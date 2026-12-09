@@ -45,7 +45,7 @@ $email_addr    = trim($contact['email'] ?? 'info@digitalwebtrackers.com');
 $office_addr   = trim($contact['address'] ?? 'Dwarka Mor, New Delhi, India');
 $work_hours    = trim($contact['working_hours'] ?? 'Mon – Sat, 10:00 AM – 6:30 PM');
 
-// Resolve Slug / ID from GET or clean URL (/service-details/<slug>)
+// Resolve Slug / ID from GET or clean URL (/service/<slug>)
 $slug = '';
 foreach (['slug', 'slug_url', 'alias', 'url', 'service'] as $param) {
     if (!empty($_GET[$param])) { $slug = trim((string)$_GET[$param]); break; }
@@ -53,7 +53,7 @@ foreach (['slug', 'slug_url', 'alias', 'url', 'service'] as $param) {
 $req_id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 if ($slug === '' && $req_id === 0) {
     $req_path = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
-    if (preg_match('#service-details/([^/]+)$#i', $req_path, $m)) {
+    if (preg_match('#(?:service|service-details)/([^/]+)$#i', $req_path, $m)) {
         $slug = urldecode($m[1]);
     }
 }
@@ -121,6 +121,12 @@ if ($db instanceof mysqli) {
             }
         }
     }
+}
+
+// If a specific service slug/id was requested and not found in DB -> serve Custom 404 page
+if ($service === null && ($slug !== '' || $req_id > 0)) {
+    require __DIR__ . '/404.php';
+    exit;
 }
 
 if ($service === null && !empty($all_services)) {
@@ -221,7 +227,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['dwt_srv_inquiry'])) {
     }
 }
 
-$canonical_url = $base . 'service-details/' . $srv_slug;
+$canonical_url = $base . 'service/' . $srv_slug;
 $service_schema = json_encode([
     '@context' => 'https://schema.org',
     '@type'    => 'Service',
@@ -363,7 +369,7 @@ $service_schema = json_encode([
                     <div class="dwt-breadcrumb-pill">
                         <a href="<?= $base ?>"><i class="fas fa-home me-1"></i> Home</a>
                         <i class="fas fa-chevron-right" style="font-size:10px;opacity:0.6;"></i>
-                        <a href="<?= $base ?>our-services.php">Services</a>
+                        <a href="<?= $base ?>services">Services</a>
                         <i class="fas fa-chevron-right" style="font-size:10px;opacity:0.6;"></i>
                         <span><?= htmlspecialchars($srv_name, ENT_QUOTES, 'UTF-8') ?></span>
                     </div>
@@ -496,7 +502,7 @@ $service_schema = json_encode([
                                     <ul class="dwt-side-nav">
                                         <?php foreach ($all_services as $as): ?>
                                             <li>
-                                                <a href="<?= $base ?>service-details/<?= htmlspecialchars($as['slug'], ENT_QUOTES, 'UTF-8') ?>" class="<?= ($as['slug'] === $srv_slug) ? 'active' : '' ?>">
+                                                <a href="<?= $base ?>service/<?= htmlspecialchars($as['slug'], ENT_QUOTES, 'UTF-8') ?>" class="<?= ($as['slug'] === $srv_slug) ? 'active' : '' ?>">
                                                     <span><?= htmlspecialchars($as['name'], ENT_QUOTES, 'UTF-8') ?></span>
                                                     <i class="fas fa-arrow-right" style="font-size:11px;"></i>
                                                 </a>
@@ -519,7 +525,7 @@ $service_schema = json_encode([
                                 <span style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--dwt-primary);">Explore More</span>
                                 <h2 class="mt-1 mb-0" style="font-size:clamp(1.65rem,3vw,2.2rem);font-weight:800;">Related <span class="dwt-grad-text">Services</span></h2>
                             </div>
-                            <a href="<?= $base ?>our-services.php" style="font-weight:700;color:var(--dwt-primary);text-decoration:none;">View All Services &rarr;</a>
+                            <a href="<?= $base ?>services" style="font-weight:700;color:var(--dwt-primary);text-decoration:none;">View All Services &rarr;</a>
                         </div>
                         <div class="row g-4">
                             <?php foreach ($related_services as $rs):
@@ -528,17 +534,17 @@ $service_schema = json_encode([
                             ?>
                                 <div class="col-lg-4 col-md-6">
                                     <div class="dwt-rel-card">
-                                        <a href="<?= $base ?>service-details/<?= htmlspecialchars($rs['slug'], ENT_QUOTES, 'UTF-8') ?>">
+                                        <a href="<?= $base ?>service/<?= htmlspecialchars($rs['slug'], ENT_QUOTES, 'UTF-8') ?>">
                                             <img src="<?= htmlspecialchars($r_img, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($rs['name'], ENT_QUOTES, 'UTF-8') ?>" loading="lazy" onerror="this.onerror=null;this.src='<?= $base ?>assets/img/about/ab1.jpg';">
                                         </a>
                                         <div class="p-4 flex-grow-1 d-flex flex-column justify-content-between">
                                             <div>
                                                 <h4 style="font-size:1.12rem;font-weight:800;margin-bottom:8px;">
-                                                    <a href="<?= $base ?>service-details/<?= htmlspecialchars($rs['slug'], ENT_QUOTES, 'UTF-8') ?>" style="color:var(--dwt-text);text-decoration:none;"><?= htmlspecialchars($rs['name'], ENT_QUOTES, 'UTF-8') ?></a>
+                                                    <a href="<?= $base ?>service/<?= htmlspecialchars($rs['slug'], ENT_QUOTES, 'UTF-8') ?>" style="color:var(--dwt-text);text-decoration:none;"><?= htmlspecialchars($rs['name'], ENT_QUOTES, 'UTF-8') ?></a>
                                                 </h4>
                                                 <p style="font-size:0.89rem;color:var(--dwt-muted);line-height:1.6;margin-bottom:16px;"><?= htmlspecialchars($r_txt, ENT_QUOTES, 'UTF-8') ?></p>
                                             </div>
-                                            <a href="<?= $base ?>service-details/<?= htmlspecialchars($rs['slug'], ENT_QUOTES, 'UTF-8') ?>" style="font-weight:700;font-size:13.5px;color:var(--dwt-primary);text-decoration:none;">Explore Service &rarr;</a>
+                                            <a href="<?= $base ?>service/<?= htmlspecialchars($rs['slug'], ENT_QUOTES, 'UTF-8') ?>" style="font-weight:700;font-size:13.5px;color:var(--dwt-primary);text-decoration:none;">Explore Service &rarr;</a>
                                         </div>
                                     </div>
                                 </div>
