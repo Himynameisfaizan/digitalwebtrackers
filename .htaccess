@@ -16,7 +16,7 @@ RewriteRule ^terms-and-conditions/?$ terms-and-conditions.php [L,QSA]
 RewriteRule ^category/([a-zA-Z0-9-]+)/?$ product.php?alias=$1 [L,QSA]
 RewriteRule ^sub-category/([a-zA-Z0-9-]+)/?$ sub-category.php?alias=$1 [L,QSA]
 
-RewriteRule ^service-details/([a-zA-Z0-9-]+)/?$ service-detail.php?alias=$1 [L,QSA]
+RewriteRule ^service-details/([a-zA-Z0-9-]+)/?$ service-detail.php?slug=$1 [L,QSA]
 
 # RewriteRule ^blogs/([^/]+)/?$ blog-details.php?alias=$1 [L,QSA]
 # RewriteRule ^blog-details/([^/]+)/?$ blog-details.php?alias=$1 [L,QSA]
