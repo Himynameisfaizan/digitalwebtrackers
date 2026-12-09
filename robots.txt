@@ -1,0 +1,12 @@
+User-agent: *
+
+# Disallow indexing for secure/backend folders
+Disallow: /admin/
+Disallow: https://digitalwebtrackers.com/about/
+
+
+# Allow everything else
+Allow: /
+
+# Dynamic Sitemap link (Updated to .xml)
+Sitemap: https://digitalwebtrackers.com/sitemap.xml
